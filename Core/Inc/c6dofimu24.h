@@ -46,11 +46,12 @@ extern "C"{
     #endif
 #endif
 
-#include "drv_digital_out.h"
-#include "drv_digital_in.h"
-#include "drv_i2c_master.h"
-#include "drv_spi_master.h"
-#include "spi_specifics.h"
+#include "mikroe_compat.h"
+//#include "drv_digital_out.h"
+//#include "drv_digital_in.h"
+//#include "drv_i2c_master.h"
+//#include "drv_spi_master.h"
+//#include "spi_specifics.h"
 
 /*!
  * @addtogroup c6dofimu24 6DOF IMU 24 Click Driver
