@@ -70,10 +70,13 @@ void imu_init(void)
     imu.read_f  = c6dofimu24_i2c_read;
     imu.write_f = c6dofimu24_i2c_write;
 
+
+
     HAL_Delay(100);
 
     if (c6dofimu24_default_cfg(&imu) != C6DOFIMU24_OK)
     {
+    	uint32_t error = 1;
         // ERROR HANDLING
     }
 }

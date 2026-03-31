@@ -481,7 +481,6 @@ typedef struct c6dofimu24_s
     i2c_master_t i2c;               /**< I2C driver object. */
 
     uint8_t      slave_address;     /**< Device slave address (used for I2C driver). */
-    pin_name_t   chip_select;       /**< Chip select pin descriptor (used for SPI driver). */
     c6dofimu24_drv_t drv_sel;       /**< Master driver interface selector. */
 
     c6dofimu24_master_io_t write_f; /**< Master write function. */

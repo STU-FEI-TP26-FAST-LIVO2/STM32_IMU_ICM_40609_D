@@ -65,36 +65,6 @@ err_t c6dofimu24_i2c_write ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_in, u
  */
 err_t c6dofimu24_i2c_read ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_out, uint8_t len );
 
-/**
- * @brief 6DOF IMU 24 SPI writing function.
- * @details This function writes a desired number of data bytes starting from
- * the selected register by using SPI serial interface.
- * @param[in] ctx : Click context object.
- * See #c6dofimu24_t object definition for detailed explanation.
- * @param[in] reg : Start register address.
- * @param[in] data_in : Data to be written.
- * @param[in] len : Number of bytes to be written.
- * @return @li @c  0 - Success,
- *         @li @c -1 - Error.
- * See #err_t definition for detailed explanation.
- * @note None.
- */
-
-/**
- * @brief 6DOF IMU 24 SPI reading function.
- * @details This function reads a desired number of data bytes starting from
- * the selected register by using SPI serial interface.
- * @param[in] ctx : Click context object.
- * See #c6dofimu24_t object definition for detailed explanation.
- * @param[in] reg : Start register address.
- * @param[out] data_out : Output read data.
- * @param[in] len : Number of bytes to be read.
- * @return @li @c  0 - Success,
- *         @li @c -1 - Error.
- * See #err_t definition for detailed explanation.
- * @note None.
- */
-
 void c6dofimu24_drv_interface_sel ( c6dofimu24_cfg_t *cfg, c6dofimu24_drv_t drv_sel ) 
 {
     cfg->drv_sel = drv_sel;
