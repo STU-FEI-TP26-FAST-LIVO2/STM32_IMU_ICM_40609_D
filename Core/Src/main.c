@@ -21,6 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "c6dofimu24.h"
 
 /* USER CODE END Includes */
 
@@ -45,6 +46,10 @@ I2C_HandleTypeDef hi2c1;
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
+extern I2C_HandleTypeDef hi2c1;
+
+c6dofimu24_t imu;
+c6dofimu24_data_t data;
 
 /* USER CODE END PV */
 
@@ -55,6 +60,23 @@ static void MX_USART2_UART_Init(void);
 static void MX_I2C1_Init(void);
 /* USER CODE BEGIN PFP */
 
+void imu_init(void)
+{
+    imu.i2c.hi2c = &hi2c1;
+
+    // STM32 uses shifted address
+    imu.slave_address = C6DOFIMU24_DEVICE_ADDRESS_1 << 1;
+
+    imu.read_f  = c6dofimu24_i2c_read;
+    imu.write_f = c6dofimu24_i2c_write;
+
+    HAL_Delay(100);
+
+    if (c6dofimu24_default_cfg(&imu) != C6DOFIMU24_OK)
+    {
+        // ERROR HANDLING
+    }
+}
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/

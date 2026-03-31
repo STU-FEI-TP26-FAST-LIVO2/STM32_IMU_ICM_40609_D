@@ -26,7 +26,6 @@
  */
 
 #include "c6dofimu24.h"
-
 /**
  * @brief Dummy data.
  * @details Definition of dummy data.
@@ -48,7 +47,7 @@
  * See #err_t definition for detailed explanation.
  * @note None.
  */
-static err_t c6dofimu24_i2c_write ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_in, uint8_t len );
+err_t c6dofimu24_i2c_write ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_in, uint8_t len );
 
 /**
  * @brief 6DOF IMU 24 I2C reading function.
@@ -64,7 +63,7 @@ static err_t c6dofimu24_i2c_write ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *dat
  * See #err_t definition for detailed explanation.
  * @note None.
  */
-static err_t c6dofimu24_i2c_read ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_out, uint8_t len );
+err_t c6dofimu24_i2c_read ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_out, uint8_t len );
 
 /**
  * @brief 6DOF IMU 24 SPI writing function.
@@ -80,7 +79,6 @@ static err_t c6dofimu24_i2c_read ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data
  * See #err_t definition for detailed explanation.
  * @note None.
  */
-static err_t c6dofimu24_spi_write ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_in, uint8_t len );
 
 /**
  * @brief 6DOF IMU 24 SPI reading function.
@@ -96,110 +94,15 @@ static err_t c6dofimu24_spi_write ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *dat
  * See #err_t definition for detailed explanation.
  * @note None.
  */
-static err_t c6dofimu24_spi_read ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_out, uint8_t len );
-
-void c6dofimu24_cfg_setup ( c6dofimu24_cfg_t *cfg ) 
-{
-    cfg->scl  = HAL_PIN_NC;
-    cfg->sda  = HAL_PIN_NC;
-    cfg->sck  = HAL_PIN_NC;
-    cfg->miso = HAL_PIN_NC;
-    cfg->mosi = HAL_PIN_NC;
-    cfg->cs   = HAL_PIN_NC;
-    cfg->int2 = HAL_PIN_NC;
-    cfg->int1 = HAL_PIN_NC;
-
-    cfg->i2c_speed   = I2C_MASTER_SPEED_STANDARD;
-    cfg->i2c_address = C6DOFIMU24_DEVICE_ADDRESS_1;
-
-    cfg->spi_speed   = 1000000;
-    cfg->spi_mode    = SPI_MASTER_MODE_0;
-    cfg->cs_polarity = SPI_MASTER_CHIP_SELECT_POLARITY_ACTIVE_LOW;
-
-    cfg->drv_sel = C6DOFIMU24_DRV_SEL_I2C;
-}
 
 void c6dofimu24_drv_interface_sel ( c6dofimu24_cfg_t *cfg, c6dofimu24_drv_t drv_sel ) 
 {
     cfg->drv_sel = drv_sel;
 }
 
-err_t c6dofimu24_init ( c6dofimu24_t *ctx, c6dofimu24_cfg_t *cfg ) 
+void Delay_100ms()
 {
-    ctx->drv_sel = cfg->drv_sel;
-
-    if ( C6DOFIMU24_DRV_SEL_I2C == ctx->drv_sel ) 
-    {
-        i2c_master_config_t i2c_cfg;
-
-        i2c_master_configure_default( &i2c_cfg );
-
-        i2c_cfg.scl = cfg->scl;
-        i2c_cfg.sda = cfg->sda;
-
-        ctx->slave_address = cfg->i2c_address;
-
-        if ( I2C_MASTER_ERROR == i2c_master_open( &ctx->i2c, &i2c_cfg ) ) 
-        {
-            return I2C_MASTER_ERROR;
-        }
-
-        if ( I2C_MASTER_ERROR == i2c_master_set_slave_address( &ctx->i2c, ctx->slave_address ) ) 
-        {
-            return I2C_MASTER_ERROR;
-        }
-
-        if ( I2C_MASTER_ERROR == i2c_master_set_speed( &ctx->i2c, cfg->i2c_speed ) ) 
-        {
-            return I2C_MASTER_ERROR;
-        }
-
-        ctx->read_f  = c6dofimu24_i2c_read;
-        ctx->write_f = c6dofimu24_i2c_write;
-    } 
-    else 
-    {
-        spi_master_config_t spi_cfg;
-
-        spi_master_configure_default( &spi_cfg );
-
-        spi_cfg.sck  = cfg->sck;
-        spi_cfg.miso = cfg->miso;
-        spi_cfg.mosi = cfg->mosi;
-
-        ctx->chip_select = cfg->cs;
-
-        if ( SPI_MASTER_ERROR == spi_master_open( &ctx->spi, &spi_cfg ) ) 
-        {
-            return SPI_MASTER_ERROR;
-        }
-
-        if ( SPI_MASTER_ERROR == spi_master_set_default_write_data( &ctx->spi, DUMMY ) ) 
-        {
-            return SPI_MASTER_ERROR;
-        }
-
-        if ( SPI_MASTER_ERROR == spi_master_set_mode( &ctx->spi, cfg->spi_mode ) ) 
-        {
-            return SPI_MASTER_ERROR;
-        }
-
-        if ( SPI_MASTER_ERROR == spi_master_set_speed( &ctx->spi, cfg->spi_speed ) ) 
-        {
-            return SPI_MASTER_ERROR;
-        }
-
-        spi_master_set_chip_select_polarity( cfg->cs_polarity );
-        spi_master_deselect_device( ctx->chip_select );
-
-        ctx->read_f  = c6dofimu24_spi_read;
-        ctx->write_f = c6dofimu24_spi_write;
-    }
-
-    digital_in_init( &ctx->int2, cfg->int2 );
-    digital_in_init( &ctx->int1, cfg->int1 );
-
-    return C6DOFIMU24_OK;
+	HAL_Delay(100);
 }
 
 err_t c6dofimu24_default_cfg ( c6dofimu24_t *ctx ) 
@@ -272,14 +175,24 @@ err_t c6dofimu24_select_reg_bank ( c6dofimu24_t *ctx, uint8_t bank_num )
     return c6dofimu24_write_reg ( ctx, C6DOFIMU24_REG0_REG_BANK_SEL, bank_num );
 }
 
+uint8_t digital_in_read(digital_in_t pin)
+{
+	return HAL_GPIO_ReadPin(pin.port, pin.pin);
+}
+
 uint8_t c6dofimu24_get_int1_pin ( c6dofimu24_t *ctx )
 {
-    return digital_in_read ( &ctx->int1 );
+    return digital_in_read ( ctx->int1 );
 }
 
 uint8_t c6dofimu24_get_int2_pin ( c6dofimu24_t *ctx )
 {
-    return digital_in_read ( &ctx->int2 );
+    return digital_in_read ( ctx->int2 );
+}
+
+void Delay_10ms()
+{
+	HAL_Delay(10);
 }
 
 err_t c6dofimu24_reset_device ( c6dofimu24_t *ctx )
@@ -444,7 +357,27 @@ err_t c6dofimu24_read_data ( c6dofimu24_t *ctx, c6dofimu24_data_t *data_out )
     return C6DOFIMU24_ERROR;
 }
 
-static err_t c6dofimu24_i2c_write ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_in, uint8_t len ) 
+err_t i2c_master_write(i2c_master_t *obj, uint8_t *data, uint8_t len)
+{
+    if (HAL_I2C_Master_Transmit(obj->hi2c, obj->hi2c->Devaddress, data, len, HAL_MAX_DELAY) == HAL_OK)
+        return C6DOFIMU24_OK;
+    return C6DOFIMU24_ERROR;
+}
+
+err_t i2c_master_write_then_read(i2c_master_t *obj,
+                                uint8_t *reg, uint8_t reg_len,
+                                uint8_t *data, uint8_t len)
+{
+    if (HAL_I2C_Master_Transmit(obj->hi2c, obj->hi2c->Devaddress, reg, reg_len, HAL_MAX_DELAY) != HAL_OK)
+        return C6DOFIMU24_ERROR;
+
+    if (HAL_I2C_Master_Receive(obj->hi2c, obj->hi2c->Devaddress, data, len, HAL_MAX_DELAY) != HAL_OK)
+        return C6DOFIMU24_ERROR;
+
+    return C6DOFIMU24_OK;
+}
+
+err_t c6dofimu24_i2c_write ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_in, uint8_t len )
 {
     uint8_t data_buf[ 256 ] = { 0 };
     data_buf[ 0 ] = reg;
@@ -455,27 +388,10 @@ static err_t c6dofimu24_i2c_write ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *dat
     return i2c_master_write( &ctx->i2c, data_buf, len + 1 );
 }
 
-static err_t c6dofimu24_i2c_read ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_out, uint8_t len ) 
+err_t c6dofimu24_i2c_read ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_out, uint8_t len )
 {
     return i2c_master_write_then_read( &ctx->i2c, &reg, 1, data_out, len );
 }
 
-static err_t c6dofimu24_spi_write ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_in, uint8_t len ) 
-{
-    spi_master_select_device( ctx->chip_select );
-    err_t error_flag = spi_master_write( &ctx->spi, &reg, 1 );
-    error_flag |= spi_master_write( &ctx->spi, data_in, len );
-    spi_master_deselect_device( ctx->chip_select );
-    return error_flag;
-}
-
-static err_t c6dofimu24_spi_read ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_out, uint8_t len ) 
-{
-    uint8_t reg_adr = reg | SPI_READ_MASK;
-    spi_master_select_device( ctx->chip_select );
-    err_t error_flag = spi_master_write_then_read( &ctx->spi, &reg_adr, 1, data_out, len );
-    spi_master_deselect_device( ctx->chip_select );
-    return error_flag;
-}
 
 // ------------------------------------------------------------------------ END

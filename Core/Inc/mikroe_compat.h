@@ -12,9 +12,6 @@
 
 typedef int32_t err_t;
 
-#define C6DOFIMU24_OK     0
-#define C6DOFIMU24_ERROR -1
-
 typedef struct {
     I2C_HandleTypeDef *hi2c;
 } i2c_master_t;

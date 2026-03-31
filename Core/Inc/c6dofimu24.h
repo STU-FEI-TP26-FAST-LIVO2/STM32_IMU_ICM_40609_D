@@ -479,7 +479,6 @@ typedef struct c6dofimu24_s
     digital_in_t int1;              /**< Interrupt 1 pin. */
 
     i2c_master_t i2c;               /**< I2C driver object. */
-    spi_master_t spi;               /**< SPI driver object. */
 
     uint8_t      slave_address;     /**< Device slave address (used for I2C driver). */
     pin_name_t   chip_select;       /**< Chip select pin descriptor (used for SPI driver). */
@@ -512,8 +511,6 @@ typedef struct
     uint8_t    i2c_address;         /**< I2C slave address. */
 
     uint32_t                          spi_speed;    /**< SPI serial speed. */
-    spi_master_mode_t                 spi_mode;     /**< SPI master mode. */
-    spi_master_chip_select_polarity_t cs_polarity;  /**< Chip select pin polarity. */
 
     c6dofimu24_drv_t drv_sel;       /**< Master driver interface selector. */
 
@@ -813,6 +810,11 @@ err_t c6dofimu24_read_accel ( c6dofimu24_t *ctx, c6dofimu24_axes_t *accel );
  * @note None.
  */
 err_t c6dofimu24_read_temperature ( c6dofimu24_t *ctx, float *temperature );
+
+
+err_t c6dofimu24_i2c_write ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_in, uint8_t len );
+
+err_t c6dofimu24_i2c_read ( c6dofimu24_t *ctx, uint8_t reg, uint8_t *data_out, uint8_t len );
 
 /**
  * @brief 6DOF IMU 24 read data function.
