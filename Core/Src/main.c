@@ -110,11 +110,15 @@ void imu_init(void)
 
     HAL_Delay(100);
 
-    if (c6dofimu24_default_cfg(&imu) != C6DOFIMU24_OK)
+    config_error = 0;
+    do
     {
-    	config_error = 1;
-        // ERROR HANDLING
-    }
+		if (c6dofimu24_default_cfg(&imu) != C6DOFIMU24_OK)
+		{
+			config_error = 1;
+			// ERROR HANDLING
+		}
+    } while (config_error == 1);
 }
 /* USER CODE END PFP */
 
@@ -241,7 +245,7 @@ static void MX_I2C1_Init(void)
 
   /* USER CODE END I2C1_Init 1 */
   hi2c1.Instance = I2C1;
-  hi2c1.Init.Timing = 0x00201D2B;
+  hi2c1.Init.Timing = 0x10008CFF;
   hi2c1.Init.OwnAddress1 = 0;
   hi2c1.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
   hi2c1.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;

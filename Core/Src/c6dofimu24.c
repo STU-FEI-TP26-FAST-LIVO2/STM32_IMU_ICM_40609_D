@@ -329,7 +329,7 @@ err_t c6dofimu24_read_data ( c6dofimu24_t *ctx, c6dofimu24_data_t *data_out )
 
 err_t i2c_master_write(i2c_master_t *obj, uint8_t *data, uint8_t len)
 {
-    if (HAL_I2C_Master_Transmit(obj->hi2c, obj->hi2c->Devaddress, data, len, HAL_MAX_DELAY) == HAL_OK)
+    if (HAL_I2C_Master_Transmit(obj->hi2c, obj->hi2c->Devaddress, data, len, 500) == HAL_OK)
         return C6DOFIMU24_OK;
     return C6DOFIMU24_ERROR;
 }
@@ -338,10 +338,10 @@ err_t i2c_master_write_then_read(i2c_master_t *obj,
                                 uint8_t *reg, uint8_t reg_len,
                                 uint8_t *data, uint8_t len)
 {
-    if (HAL_I2C_Master_Transmit(obj->hi2c, obj->hi2c->Devaddress, reg, reg_len, HAL_MAX_DELAY) != HAL_OK)
+    if (HAL_I2C_Master_Transmit(obj->hi2c, obj->hi2c->Devaddress, reg, reg_len, 500) != HAL_OK)
         return C6DOFIMU24_ERROR;
 
-    if (HAL_I2C_Master_Receive(obj->hi2c, obj->hi2c->Devaddress, data, len, HAL_MAX_DELAY) != HAL_OK)
+    if (HAL_I2C_Master_Receive(obj->hi2c, obj->hi2c->Devaddress, data, len, 500) != HAL_OK)
         return C6DOFIMU24_ERROR;
 
     return C6DOFIMU24_OK;
