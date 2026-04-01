@@ -38,6 +38,7 @@
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
 
+
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
@@ -51,6 +52,9 @@ extern I2C_HandleTypeDef hi2c1;
 c6dofimu24_t imu;
 c6dofimu24_data_t data;
 
+uint32_t config_error = 0;
+uint8_t data_read_success = 0;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -60,8 +64,30 @@ static void MX_USART2_UART_Init(void);
 static void MX_I2C1_Init(void);
 /* USER CODE BEGIN PFP */
 
+void I2C_Scan(void)
+{
+    HAL_StatusTypeDef result;
+    uint8_t i;
+
+    printf("Scanning I2C bus...\r\n");
+
+    for (i = 1; i < 128; i++)
+    {
+        // STM32 expects 8-bit address → shift left
+        result = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i << 1), 3, 5);
+
+        if (result == HAL_OK)
+        {
+            printf("Device found at 0x%02X\r\n", i);
+        }
+    }
+
+    printf("Scan complete.\r\n");
+}
+
 void imu_init(void)
 {
+	hi2c1.Devaddress = C6DOFIMU24_DEVICE_ADDRESS_1 << 1;
     imu.i2c.hi2c = &hi2c1;
 
     // STM32 uses shifted address
@@ -70,13 +96,23 @@ void imu_init(void)
     imu.read_f  = c6dofimu24_i2c_read;
     imu.write_f = c6dofimu24_i2c_write;
 
+    digital_in_t int2;              /**< Interrupt 2 pin. */
+    digital_in_t int1;              /**< Interrupt 1 pin. */
 
+    int1.pin = IMU_INT1_Pin;
+    int1.port = IMU_INT1_GPIO_Port;
+
+    int2.pin = IMU_IT2_Pin;
+    int2.port = IMU_INT1_GPIO_Port;
+
+    imu.int1 = int1;
+    imu.int2 = int2;
 
     HAL_Delay(100);
 
     if (c6dofimu24_default_cfg(&imu) != C6DOFIMU24_OK)
     {
-    	uint32_t error = 1;
+    	config_error = 1;
         // ERROR HANDLING
     }
 }
@@ -120,12 +156,25 @@ int main(void)
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
 
+  I2C_Scan();
+  imu_init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	if (c6dofimu24_read_data(&imu, &data) == C6DOFIMU24_OK)
+	{
+		// use data.accel.x, data.gyro.x, etc.
+		data_read_success = 1;
+	}
+	else
+	{
+		data_read_success = 0;
+	}
+
+	HAL_Delay(10);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -266,6 +315,7 @@ static void MX_USART2_UART_Init(void)
   */
 static void MX_GPIO_Init(void)
 {
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
   /* USER CODE BEGIN MX_GPIO_Init_1 */
 
   /* USER CODE END MX_GPIO_Init_1 */
@@ -274,6 +324,12 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOF_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
+
+  /*Configure GPIO pins : IMU_INT1_Pin IMU_IT2_Pin */
+  GPIO_InitStruct.Pin = IMU_INT1_Pin|IMU_IT2_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 

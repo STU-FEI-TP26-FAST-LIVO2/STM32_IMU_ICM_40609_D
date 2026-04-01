@@ -61,6 +61,10 @@ void Error_Handler(void);
 #define MCO_GPIO_Port GPIOF
 #define VCP_TX_Pin GPIO_PIN_2
 #define VCP_TX_GPIO_Port GPIOA
+#define IMU_INT1_Pin GPIO_PIN_6
+#define IMU_INT1_GPIO_Port GPIOA
+#define IMU_IT2_Pin GPIO_PIN_7
+#define IMU_IT2_GPIO_Port GPIOA
 #define SWDIO_Pin GPIO_PIN_13
 #define SWDIO_GPIO_Port GPIOA
 #define SWCLK_Pin GPIO_PIN_14
