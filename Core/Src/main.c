@@ -415,8 +415,9 @@ HAL_StatusTypeDef c6dofimu24_default_cfg()
                   C6DOFIMU24_INT_CONFIG_INT1_DRV_MASK |
                   C6DOFIMU24_INT_CONFIG_INT1_POL_MASK);
 
+    // config interrupt 1 in Latch mode, Push-pull, Active low
     reg_data |= (C6DOFIMU24_INT_CONFIG_INT1_MODE_LATCH |
-                 C6DOFIMU24_INT_CONFIG_INT1_DRV_OD |
+                 C6DOFIMU24_INT_CONFIG_INT1_DRV_PP |
                  C6DOFIMU24_INT_CONFIG_INT1_POL_LOW);
 
     status = HAL_I2C_Mem_Write(
@@ -601,6 +602,7 @@ int main(void)
 	  sprintf(Buffer, "\nReading config returned %d, data from register is 0x%X\n\0", ret, dev_DATA);
 	  HAL_UART_Transmit(&huart2, Buffer, strlen(Buffer), 10000);
 	  c6dofimu24_read_data(&imu_data);
+	  c6dofimu24_clear_data_ready(); // else it stays pulled low
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
