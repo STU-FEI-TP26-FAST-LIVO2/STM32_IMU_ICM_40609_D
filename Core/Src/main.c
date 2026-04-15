@@ -52,6 +52,8 @@ uint8_t StartMSG[] = "Starting I2C Scanning: \r\n";
 uint8_t EndMSG[] = "Done! \r\n\r\n";
 c6dofimu24_data_t imu_data;
 
+uint16_t counter_major = 0;
+uint16_t counter_minor = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -143,9 +145,27 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	  HAL_Delay(500);
 	  ret = HAL_I2C_Mem_Read(&hi2c1, (0x69<<1), reg_CONFIG, 1, &dev_DATA, 1, 100);
-	  sprintf(Buffer, "\nReading config returned %d, data from register is 0x%X\n\0", ret, dev_DATA);
-	  HAL_UART_Transmit(&huart2, Buffer, strlen(Buffer), 10000);
+//	  sprintf(Buffer, "\nReading config returned %d, data from register is 0x%X\n\0", ret, dev_DATA);
+//	  HAL_UART_Transmit(&huart2, Buffer, strlen(Buffer), 10000);
+
+	  uint8_t raw_data[14+4+2];
+	  c6dofimu24_read_data_raw(raw_data);
+
+	  counter_major++;
+	  counter_minor += 2;
+
+	  uint16_t *major_ptr = (uint16_t*)(&raw_data[14]);
+	  uint16_t *minor_ptr = (uint16_t*)(&raw_data[16]);
+
+	  *major_ptr = counter_major;
+	  *minor_ptr = counter_minor;
+
+	  raw_data[18] = '\n';
+	  raw_data[19] = '\0';
+
+	  HAL_UART_Transmit(&huart2, raw_data, 20, 100);
 	  c6dofimu24_read_data(&imu_data);
 	  c6dofimu24_clear_data_ready(); // else it stays pulled low
     /* USER CODE END WHILE */

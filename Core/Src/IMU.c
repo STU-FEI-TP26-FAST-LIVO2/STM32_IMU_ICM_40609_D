@@ -313,6 +313,19 @@ HAL_StatusTypeDef c6dofimu24_read_data(c6dofimu24_data_t *data_out)
     return HAL_OK;
 }
 
+HAL_StatusTypeDef c6dofimu24_read_data_raw(uint8_t data_buf[14])
+{
+    HAL_StatusTypeDef status = HAL_I2C_Mem_Read(
+                                &hi2c1,
+                                C6DOFIMU24_DEVICE_ADDRESS,
+                                C6DOFIMU24_REG0_TEMP_DATA1,
+                                1,
+                                data_buf,
+                                14,
+                                100);
+    return status;
+}
+
 HAL_StatusTypeDef c6dofimu24_default_cfg()
 {
     HAL_StatusTypeDef status;
